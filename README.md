@@ -32,7 +32,7 @@ objection --help
 
 ## Screenshot
 
-![Step 1](images/1\(18\).png)
+![Step 1](images/1.png)
 
 ---
 
@@ -44,7 +44,7 @@ This command lists all applications running on the connected Android device.
 
 ## Screenshot
 
-![Step 2](images/2\(19\).png)
+![Step 2](images/2.png)
 
 ---
 
@@ -62,7 +62,7 @@ frida-ps -Uai
 
 ## Screenshot
 
-![Step 3](images/3\(18\).png)
+![Step 3](images/3.png)
 
 ---
 
@@ -81,7 +81,7 @@ android root disable
 
 ## Screenshot
 
-![Step 4](images/4\(9\).png)
+![Step 4](images/4.png)
 
 ---
 
@@ -93,7 +93,7 @@ The application terminated automatically after detecting root access.
 
 ## Screenshot
 
-![Step 5](images/5\(6\).png)
+![Step 5](images/5.png)
 
 ---
 
@@ -112,7 +112,7 @@ During this step, the session detached unexpectedly and generated an error.
 
 ## Screenshot
 
-![Step 6](images/6\(5\).png)
+![Step 6](images/6.png)
 
 ---
 
@@ -124,7 +124,7 @@ This behavior indicated that the instrumentation partially affected the applicat
 
 ## Screenshot
 
-![Step 7](images/7\(5\).png)
+![Step 7](images/7.png)
 
 ---
 
@@ -140,7 +140,7 @@ frida-ps -Uai | grep -i uncrackable
 
 ## Screenshot
 
-![Step 8](images/8\(2\).png)
+![Step 8](images/8.png)
 
 ---
 
@@ -160,7 +160,7 @@ The application crashed again during startup.
 
 ## Screenshot
 
-![Step 9](images/9\(2\).png)
+![Step 9](images/9.png)
 
 ---
 
@@ -183,7 +183,7 @@ frida-trace -U -i open -i access -i stat -i openat -N owasp.mstg.uncrackable1
 
 ## Screenshot
 
-![Step 10](images/10\(8\).png)
+![Step 10](images/10.png)
 
 ---
 
@@ -201,4 +201,4 @@ The lab demonstrated:
 
 The experiment also highlighted that some Android applications implement advanced protections that may terminate the process when instrumentation is detected.
 
-This lab provided practical experience in Android mobile application security analysis and runtime instrumen
+This lab provided practical experience in Android mobile application security analysis and runtime instrumentation.
