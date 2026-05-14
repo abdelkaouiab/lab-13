@@ -32,8 +32,7 @@ objection --help
 
 ## Screenshot
 
-![Step 1](images/1.png)
-
+<img src="./images/1.png" width="100%">
 ---
 
 # Step 2 — Verifying Frida Communication
