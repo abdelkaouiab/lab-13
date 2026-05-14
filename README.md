@@ -1,15 +1,14 @@
-# Android Root Detection Bypass Lab using Frida & Objection
+# Android Root Detection Bypass using Frida & Objection
 
-## Overview
+## Objective
 
-This lab demonstrates how to:
+The goal of this lab was to:
 
-* Install and configure Objection.
-* Start and validate Frida communication with an Android emulator.
-* Connect to an Android application using Objection.
-* Attempt to bypass root detection.
-* Analyze Java and native root detection mechanisms.
-* Use `frida-trace` to inspect native function calls.
+* Install and configure Frida and Objection.
+* Connect to an Android emulator using ADB.
+* Analyze a protected Android application.
+* Bypass Android root detection mechanisms.
+* Use Frida tools to inspect native function calls.
 
 Target application:
 
@@ -33,7 +32,7 @@ objection --help
 
 ## Screenshot
 
-![Step 1](images/1.png)
+![Step 1](images/1\(18\).png)
 
 ---
 
@@ -43,6 +42,18 @@ The communication between the host machine and the Android emulator was verified
 
 This command lists all applications running on the connected Android device.
 
+## Screenshot
+
+![Step 2](images/2\(19\).png)
+
+---
+
+# Step 3 — Detecting the Target Application
+
+The target application `UnCrackable1` was launched on the emulator.
+
+The process was successfully detected using Frida.
+
 Command used:
 
 ```bash
@@ -51,33 +62,15 @@ frida-ps -Uai
 
 ## Screenshot
 
-![Step 2](images/2.png)
+![Step 3](images/3\(18\).png)
 
 ---
 
-# Step 3 — Detecting the Target Application
+# Step 4 — Starting Objection Session
 
-The target application `Uncrackable1` was launched on the emulator.
+An Objection interactive session was started on the target application.
 
-Using `frida-ps -Uai`, the application process and package identifier were identified.
-
-Target package:
-
-```text
-owasp.mstg.uncrackable1
-```
-
-## Screenshot
-
-![Step 3](images/3.png)
-
----
-
-# Step 4 — Launching Objection and Applying Root Bypass
-
-Objection was attached to the target application.
-
-The command `android root disable` was executed to install Frida hooks intended to bypass Java-based root detection.
+The `android root disable` command was executed to install root bypass hooks dynamically.
 
 Commands used:
 
@@ -88,55 +81,56 @@ android root disable
 
 ## Screenshot
 
-![Step 4](images/4.png)
+![Step 4](images/4\(9\).png)
 
 ---
 
-# Step 5 — Root Detection Before Bypass
+# Step 5 — Root Detection Triggered
 
-Before the bypass was fully applied, the application detected root access and displayed a security warning.
+Before bypassing the protection correctly, the application detected the rooted environment and displayed a security alert.
 
-The application then terminated itself.
+The application terminated automatically after detecting root access.
 
 ## Screenshot
 
-![Step 5](images/5.png)
+![Step 5](images/5\(6\).png)
 
 ---
 
-# Step 6 — Attempting Spawn Injection with Objection
+# Step 6 — Attempting Spawn Injection
 
-A spawn-based injection was attempted using Objection startup commands.
+An attempt was made to inject hooks automatically during application startup using `--spawn`.
 
-The objective was to inject hooks before the application executed its root checks.
-
-Command used:
+Commands used:
 
 ```bash
-objection -n owasp.mstg.uncrackable1 --spawn start --startup-command "android root disable"
+objection -n owasp.mstg.uncrackable1 --spawn start \
+--startup-command "android root disable"
 ```
 
-## Screenshot
-
-![Step 6](images/6.png)
-
----
-
-# Step 7 — Application State After Hook Injection
-
-After using spawn injection, the application launched without immediately showing the root detection popup.
-
-This indicates that the bypass partially affected the application's behavior.
+During this step, the session detached unexpectedly and generated an error.
 
 ## Screenshot
 
-![Step 7](images/7.png)
+![Step 6](images/6\(5\).png)
 
 ---
 
-# Step 8 — Verifying the Running Application Process
+# Step 7 — Application State After Injection
 
-The process status of the target application was verified using `frida-ps`.
+After the hook injection attempt, the application opened without immediately displaying the root detection popup.
+
+This behavior indicated that the instrumentation partially affected the application lifecycle.
+
+## Screenshot
+
+![Step 7](images/7\(5\).png)
+
+---
+
+# Step 8 — Verifying Running Processes
+
+The process list was checked again to verify whether the target application was still active.
 
 Command used:
 
@@ -146,42 +140,40 @@ frida-ps -Uai | grep -i uncrackable
 
 ## Screenshot
 
-![Step 8](images/8.png)
+![Step 8](images/8\(2\).png)
 
 ---
 
-# Step 9 — Automating Multiple Startup Commands
+# Step 9 — Multiple Startup Commands
 
-Multiple startup commands were chained together using Objection.
+A new attempt was made to execute multiple startup commands automatically with Objection.
 
-This demonstrates how several actions can be executed automatically when attaching to the application.
-
-Command used:
+Commands used:
 
 ```bash
 objection -n owasp.mstg.uncrackable1 --spawn start \
-  --startup-command "android root disable" \
-  --startup-command "android hooking search classes root"
+--startup-command "android root disable" \
+--startup-command "android hooking search classes root"
 ```
 
-The application still terminated after startup, showing the limitations of Java-only hooks against some protections.
+The application crashed again during startup.
 
 ## Screenshot
 
-![Step 9](images/9.png)
+![Step 9](images/9\(2\).png)
 
 ---
 
-# Step 10 — Native Function Tracing with Frida-Trace
+# Step 10 — Native Function Tracing with Frida
 
-`frida-trace` was used to monitor native libc functions commonly involved in root detection.
-
-Intercepted functions:
+Finally, `frida-trace` was used to monitor native libc functions such as:
 
 * open
 * access
 * stat
 * openat
+
+This step helps analyze native root detection techniques implemented in C/C++.
 
 Command used:
 
@@ -189,25 +181,24 @@ Command used:
 frida-trace -U -i open -i access -i stat -i openat -N owasp.mstg.uncrackable1
 ```
 
-The generated handlers confirm that Frida successfully attached to native function calls.
-
 ## Screenshot
 
-![Step 10](images/10.png)
+![Step 10](images/10\(8\).png)
 
 ---
 
 # Conclusion
 
-This lab demonstrated how Frida and Objection can be used to analyze and bypass Android root detection mechanisms.
+During this lab, several Android dynamic instrumentation techniques were explored using Frida and Objection.
 
-Key points learned:
+The lab demonstrated:
 
-* Installing and configuring Objection.
-* Running Frida server on Android.
-* Attaching dynamically to Android applications.
-* Applying Java-based root bypass hooks.
-* Understanding the limitations of Java-only hooks.
-* Exploring native root detection using `frida-trace`.
+* Installation and configuration of Objection.
+* Interaction with Android applications through Frida.
+* Root detection bypass attempts.
+* Hook injection techniques.
+* Native function tracing using `frida-trace`.
 
-The lab also highlighted that some applications implement stronger native protections that require deeper Frida instrumentation beyond standard Objection modules.
+The experiment also highlighted that some Android applications implement advanced protections that may terminate the process when instrumentation is detected.
+
+This lab provided practical experience in Android mobile application security analysis and runtime instrumen
